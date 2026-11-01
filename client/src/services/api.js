@@ -8,13 +8,15 @@ const api = axios.create({
   timeout: 15000,
 });
 
-// Request interceptor to attach JWT token
+// Request interceptor to attach JWT token and language preference
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('orchardsathi_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    const lang = localStorage.getItem('orchardsathi_lang') || 'en';
+    config.headers['Accept-Language'] = lang;
     return config;
   },
   (error) => Promise.reject(error)

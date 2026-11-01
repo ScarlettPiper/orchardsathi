@@ -42,6 +42,9 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        devanagari: ['"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        urdu: ['"Noto Nastaliq Urdu"', '"Noto Naskh Arabic"', 'Tahoma', 'Arial', 'sans-serif'],
+        kashmiri: ['"Noto Naskh Arabic"', '"Noto Nastaliq Urdu"', 'Tahoma', 'Arial', 'sans-serif'],
       }
     },
   },
