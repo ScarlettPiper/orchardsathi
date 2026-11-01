@@ -20,10 +20,6 @@ export default function Footer() {
               An AI-Powered Apple Orchard Health and Decision Support System engineered for the fruit growers of Kashmir. 
               Designed to detect foliar pathologies early, track authentic Mandi trends, and bridge farmers with regional agricultural experts.
             </p>
-            <div className="flex items-center space-x-2 text-xs text-emerald-400 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              <span>Final Year Engineering Capstone — Review 1 Prototype</span>
-            </div>
           </div>
 
           {/* Role Navigation */}
