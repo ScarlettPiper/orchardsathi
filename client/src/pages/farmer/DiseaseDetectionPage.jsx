@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import api from '../../services/api';
 import { 
   UploadCloud, 
@@ -7,46 +8,44 @@ import {
   X, 
   ScanLine, 
   AlertCircle, 
-  CheckCircle2, 
   Sparkles, 
-  Info,
   ShieldAlert,
   ArrowRight
 } from 'lucide-react';
 
-// Curated sample apple leaves for instant presentation testing
 const SAMPLE_LEAF_PRESETS = [
   {
     name: 'Apple Scab Sample',
+    diseaseKey: 'Apple Scab',
     filename: 'apple_scab_lesion.jpg',
-    disease: 'Apple Scab',
     url: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?auto=format&fit=crop&w=600&q=80',
     description: 'Olive-green velvety dark lesion on leaf blade.'
   },
   {
     name: 'Black Rot (Frog-Eye)',
+    diseaseKey: 'Black Rot',
     filename: 'apple_black_rot_sample.jpg',
-    disease: 'Black Rot',
     url: 'https://images.unsplash.com/photo-1579613832125-5d34a13ffe0a?auto=format&fit=crop&w=600&q=80',
     description: 'Circular tan spots with purple margin halo.'
   },
   {
     name: 'Cedar Apple Rust',
+    diseaseKey: 'Cedar Apple Rust',
     filename: 'apple_cedar_rust_sample.jpg',
-    disease: 'Cedar Apple Rust',
     url: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=600&q=80',
     description: 'Bright yellow-orange spot with raised spore tube.'
   },
   {
     name: 'Healthy Foliage',
+    diseaseKey: 'Healthy Leaf',
     filename: 'apple_healthy_leaf.jpg',
-    disease: 'Healthy Leaf',
     url: 'https://images.unsplash.com/photo-1527061011665-3652c757a4d4?auto=format&fit=crop&w=600&q=80',
     description: 'Uniform vibrant green chlorophyll without blemishes.'
   }
 ];
 
 export default function DiseaseDetectionPage() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -59,10 +58,9 @@ export default function DiseaseDetectionPage() {
   const [analysisStep, setAnalysisStep] = useState(0);
 
   const analysisSteps = [
-    'Validating image resolution & aspect ratio...',
-    'Invoking deep learning neural network inference...',
-    'Extracting foliar pathology probabilities...',
-    'Synthesizing SKUAST-Kashmir treatment advisory...'
+    t('diseaseDetection.analyzingStep1'),
+    t('diseaseDetection.analyzingStep2'),
+    t('diseaseDetection.analyzingStep3')
   ];
 
   // Validate and set file
@@ -114,11 +112,9 @@ export default function DiseaseDetectionPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Convert preset URL to File object for test driving
   const handleSelectPreset = async (preset) => {
     setErrorMsg('');
     try {
-      // Fetch image blob from URL
       const response = await fetch(preset.url);
       const blob = await response.blob();
       const file = new File([blob], preset.filename, { type: 'image/jpeg' });
@@ -126,7 +122,6 @@ export default function DiseaseDetectionPage() {
       setPreviewUrl(preset.url);
     } catch (err) {
       console.warn('Preset load failed:', err);
-      // Fallback: Create mock file object
       const dummyBlob = new Blob(['sample-leaf'], { type: 'image/jpeg' });
       const file = new File([dummyBlob], preset.filename, { type: 'image/jpeg' });
       setSelectedFile(file);
@@ -134,10 +129,9 @@ export default function DiseaseDetectionPage() {
     }
   };
 
-  // Submit to Express backend /api/scans/analyze
   const handleAnalyze = async () => {
     if (!selectedFile) {
-      setErrorMsg('Please select or drag an apple leaf image first.');
+      setErrorMsg(t('diseaseDetection.errorNoFile'));
       return;
     }
 
@@ -145,10 +139,9 @@ export default function DiseaseDetectionPage() {
     setAnalyzing(true);
     setAnalysisStep(0);
 
-    // Step simulation
     const interval = setInterval(() => {
       setAnalysisStep((prev) => (prev < analysisSteps.length - 1 ? prev + 1 : prev));
-    }, 600);
+    }, 700);
 
     try {
       const formData = new FormData();
@@ -193,46 +186,49 @@ export default function DiseaseDetectionPage() {
       
       {/* Title Header */}
       <div className="space-y-2 text-center max-w-2xl mx-auto">
-        <div className="inline-flex items-center space-x-2 text-xs font-bold text-emerald-800 uppercase tracking-widest bg-emerald-100/70 px-3 py-1 rounded-full">
+        <div className="inline-flex items-center space-x-2 rtl:space-x-reverse text-xs font-bold text-emerald-800 uppercase tracking-widest bg-emerald-100/70 px-3 py-1 rounded-full">
           <ScanLine className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Foliar Disease Screening</span>
+          <span>{t('diseaseDetection.pageTitle')}</span>
         </div>
         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          Detect Apple Leaf Pathologies
+          {t('diseaseDetection.pageTitle')}
         </h1>
         <p className="text-sm text-slate-600">
-          Upload an image of an apple leaf to identify Apple Scab, Black Rot, or Cedar Apple Rust with university-reviewed management recommendations.
+          {t('diseaseDetection.pageSubtitle')}
         </p>
       </div>
 
-      {/* Preset Quick-Picker (Academic Review Friendly!) */}
+      {/* Preset Quick-Picker */}
       <div className="p-4 rounded-2xl bg-earth-50 border border-emerald-100 space-y-2">
-        <div className="flex items-center space-x-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
+        <div className="flex items-center space-x-2 rtl:space-x-reverse text-xs font-bold text-slate-700 uppercase tracking-wider">
           <Sparkles className="w-4 h-4 text-amber-500" />
-          <span>Quick Test Samples (Click to load sample leaf immediately)</span>
+          <span>{t('diseaseDetection.presetsTitle')}</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {SAMPLE_LEAF_PRESETS.map((preset, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => handleSelectPreset(preset)}
-              disabled={analyzing}
-              className="p-2.5 bg-white hover:bg-emerald-50/80 border border-slate-200 hover:border-emerald-300 rounded-xl text-left transition-all group flex flex-col justify-between"
-            >
-              <div className="flex items-center space-x-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 group-hover:scale-125 transition-transform"></span>
-                <span className="text-xs font-bold text-slate-800">{preset.disease}</span>
-              </div>
-              <p className="text-[10px] text-slate-500 line-clamp-1">{preset.description}</p>
-            </button>
-          ))}
+          {SAMPLE_LEAF_PRESETS.map((preset, idx) => {
+            const localizedPresetTitle = t(`diagnosis.diseases.${preset.diseaseKey}.name`);
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleSelectPreset(preset)}
+                disabled={analyzing}
+                className="p-2.5 bg-white hover:bg-emerald-50/80 border border-slate-200 hover:border-emerald-300 rounded-xl text-start transition-all group flex flex-col justify-between"
+              >
+                <div className="flex items-center space-x-2 rtl:space-x-reverse mb-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 group-hover:scale-125 transition-transform shrink-0"></span>
+                  <span className="text-xs font-bold text-slate-800">{localizedPresetTitle}</span>
+                </div>
+                <p className="text-[10px] text-slate-500 line-clamp-1">{preset.description}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Error Alert */}
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start space-x-2.5 animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start space-x-2.5 rtl:space-x-reverse animate-in fade-in">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <p className="leading-relaxed font-medium">{errorMsg}</p>
         </div>
@@ -270,16 +266,16 @@ export default function DiseaseDetectionPage() {
 
               <div>
                 <p className="text-sm font-bold text-slate-800">
-                  Click to upload or drag & drop leaf image
+                  {t('diseaseDetection.dragDropText')} {t('diseaseDetection.browseFilesBtn')}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Supports high-resolution JPG, JPEG, and PNG (Max 10MB)
+                  {t('diseaseDetection.supportedFormatsNotice')}
                 </p>
               </div>
 
-              <div className="inline-flex items-center space-x-2 px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-semibold text-slate-600">
+              <div className="inline-flex items-center space-x-2 rtl:space-x-reverse px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-semibold text-slate-600">
                 <ImageIcon className="w-3.5 h-3.5" />
-                <span>Clear focus on leaf blade recommended</span>
+                <span>{t('diseaseDetection.uploadBoxTitle')}</span>
               </div>
             </div>
           </div>
@@ -306,7 +302,7 @@ export default function DiseaseDetectionPage() {
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="absolute top-3 right-3 p-2 bg-slate-900/80 hover:bg-rose-600 text-white rounded-xl shadow-lg transition-colors"
+                  className="absolute top-3 right-3 rtl:right-auto rtl:left-3 p-2 bg-slate-900/80 hover:bg-rose-600 text-white rounded-xl shadow-lg transition-colors"
                   title="Remove image"
                 >
                   <X className="w-4 h-4" />
@@ -327,7 +323,7 @@ export default function DiseaseDetectionPage() {
                   disabled={analyzing}
                   className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-semibold backdrop-blur-sm transition-colors"
                 >
-                  Change Image
+                  {t('common.actions')}
                 </button>
               </div>
             </div>
@@ -343,12 +339,12 @@ export default function DiseaseDetectionPage() {
             {/* Optional Farmer Symptoms Note */}
             <div className="max-w-xl mx-auto space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Orchard Notes / Observed Symptoms (Optional)
+                {t('diseaseDetection.farmerNotesLabel')}
               </label>
               <textarea
                 value={farmerNotes}
                 onChange={(e) => setFarmerNotes(e.target.value)}
-                placeholder="e.g. Dark spots observed after 3 days of spring rainfall on Red Delicious block..."
+                placeholder={t('diseaseDetection.farmerNotesPlaceholder')}
                 rows="2"
                 disabled={analyzing}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
@@ -359,11 +355,11 @@ export default function DiseaseDetectionPage() {
             {analyzing && (
               <div className="max-w-xl mx-auto p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 animate-in fade-in">
                 <div className="flex items-center justify-between text-xs font-bold text-emerald-900">
-                  <span className="flex items-center space-x-2">
+                  <span className="flex items-center space-x-2 rtl:space-x-reverse">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping"></span>
-                    <span>Analyzing Leaf Foliage</span>
+                    <span>{t('diseaseDetection.analyzingBtn')}</span>
                   </span>
-                  <span>Step {analysisStep + 1} of {analysisSteps.length}</span>
+                  <span>{analysisStep + 1} / {analysisSteps.length}</span>
                 </div>
                 <div className="w-full bg-emerald-200/60 rounded-full h-2">
                   <div
@@ -383,18 +379,18 @@ export default function DiseaseDetectionPage() {
                 type="button"
                 onClick={handleAnalyze}
                 disabled={analyzing}
-                className="flex-1 py-3.5 px-6 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-emerald-700/25 transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+                className="flex-1 py-3.5 px-6 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-emerald-700/25 transition-all flex items-center justify-center space-x-2 rtl:space-x-reverse disabled:opacity-50"
               >
                 {analyzing ? (
                   <>
                     <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                    <span>Running Neural Network...</span>
+                    <span>{t('diseaseDetection.analyzingBtn')}</span>
                   </>
                 ) : (
                   <>
                     <ScanLine className="w-5 h-5" />
-                    <span>Analyze Leaf Image</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{t('diseaseDetection.startAnalysisBtn')}</span>
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                   </>
                 )}
               </button>
@@ -405,10 +401,10 @@ export default function DiseaseDetectionPage() {
       </div>
 
       {/* Safety Notice Card */}
-      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start space-x-3 text-xs text-slate-600">
+      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start space-x-3 rtl:space-x-reverse text-xs text-slate-600">
         <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <strong>Best Practice Advice:</strong> Take clear photos under natural daylight. Avoid severe blur or extreme shadow. For best diagnostic accuracy, include both upper and lower surface of the leaf if possible.
+          {t('diagnosis.disclaimerText')}
         </p>
       </div>
 

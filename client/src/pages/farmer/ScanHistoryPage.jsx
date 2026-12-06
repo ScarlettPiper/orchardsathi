@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
+import { getLocalizedScan } from '../../services/localizationHelper';
 import api from '../../services/api';
 import { 
   ScanLine, 
   History, 
-  Filter, 
   Trash2, 
   ArrowRight, 
-  CheckCircle2, 
-  AlertTriangle,
-  Calendar,
-  Search,
-  ExternalLink
+  Search
 } from 'lucide-react';
 
 export default function ScanHistoryPage() {
+  const { lang, t } = useLanguage();
+
   const [scans, setScans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
@@ -45,7 +44,7 @@ export default function ScanHistoryPage() {
   const handleDelete = async (id, e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!window.confirm('Are you sure you want to delete this scan record?')) return;
+    if (!window.confirm(t('scanHistory.deleteConfirm'))) return;
 
     setDeletingId(id);
     try {
@@ -70,27 +69,35 @@ export default function ScanHistoryPage() {
     return matchesFilter && matchesSearch;
   });
 
+  const filterOptions = [
+    { key: 'All', label: t('common.all') },
+    { key: 'Apple Scab', label: t('diagnosis.diseases.Apple Scab.name') },
+    { key: 'Black Rot', label: t('diagnosis.diseases.Black Rot.name') },
+    { key: 'Cedar Apple Rust', label: t('diagnosis.diseases.Cedar Apple Rust.name') },
+    { key: 'Healthy Leaf', label: t('diagnosis.diseases.Healthy Leaf.name') },
+  ];
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center space-x-2.5">
-            <History className="w-7 h-7 text-emerald-700" />
-            <span>Foliar Scan History</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center space-x-2.5 rtl:space-x-reverse">
+            <History className="w-7 h-7 text-emerald-700 shrink-0" />
+            <span>{t('scanHistory.title')}</span>
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Private diagnostic log of all leaf screenings conducted in your orchard
+            {t('scanHistory.subtitle')}
           </p>
         </div>
 
         <Link
           to="/farmer/detect"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-md transition-all self-start sm:self-auto"
+          className="inline-flex items-center space-x-2 rtl:space-x-reverse px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-md transition-all self-start sm:self-auto"
         >
           <ScanLine className="w-4 h-4" />
-          <span>New Leaf Scan</span>
+          <span>{t('farmer.detectDiseaseAction')}</span>
         </Link>
       </div>
 
@@ -99,29 +106,29 @@ export default function ScanHistoryPage() {
         
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 rtl:left-auto rtl:right-3 top-3" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search symptoms or notes..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            placeholder={t('scanHistory.searchPlaceholder')}
+            className="w-full pl-9 rtl:pl-3 rtl:pr-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
           />
         </div>
 
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          {['All', 'Apple Scab', 'Black Rot', 'Cedar Apple Rust', 'Healthy Leaf'].map((cls) => (
+          {filterOptions.map((opt) => (
             <button
-              key={cls}
-              onClick={() => setFilterClass(cls)}
+              key={opt.key}
+              onClick={() => setFilterClass(opt.key)}
               className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
-                filterClass === cls
+                filterClass === opt.key
                   ? 'bg-emerald-700 text-white shadow-xs'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
               }`}
             >
-              {cls}
+              {opt.label}
             </button>
           ))}
         </div>
@@ -132,7 +139,7 @@ export default function ScanHistoryPage() {
       {loading ? (
         <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 space-y-3">
           <div className="w-8 h-8 border-3 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
-          <p className="text-xs text-slate-500">Loading your private scan history...</p>
+          <p className="text-xs text-slate-500">{t('common.loading')}</p>
         </div>
       ) : errorMsg ? (
         <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800 text-center">
@@ -144,24 +151,23 @@ export default function ScanHistoryPage() {
             <ScanLine className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900">No Scans Found</h3>
+            <h3 className="text-base font-bold text-slate-900">{t('scanHistory.emptyTitle')}</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {searchTerm || filterClass !== 'All'
-                ? 'No scan records match the current filter criteria.'
-                : 'You have not uploaded any apple leaves for AI analysis yet.'}
+              {t('scanHistory.emptyDesc')}
             </p>
           </div>
           <Link
             to="/farmer/detect"
-            className="inline-flex items-center space-x-2 px-5 py-2.5 bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md"
+            className="inline-flex items-center space-x-2 rtl:space-x-reverse px-5 py-2.5 bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md"
           >
-            <span>Scan First Leaf</span>
+            <span>{t('farmer.scanFirstLeafBtn')}</span>
           </Link>
         </div>
       ) : (
         /* Scans Table / Grid */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredScans.map((scan) => {
+            const localizedScan = getLocalizedScan(scan, lang, t);
             const isHealthy = scan.predictedClass === 'Healthy Leaf';
             return (
               <div
@@ -171,30 +177,30 @@ export default function ScanHistoryPage() {
                 <div className="relative h-44 bg-slate-950 overflow-hidden">
                   <img
                     src={scan.imageUrl}
-                    alt={scan.predictedClass}
+                    alt={localizedScan.localizedName}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     onError={(e) => {
                       e.target.src = 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?auto=format&fit=crop&w=400&q=80';
                     }}
                   />
-                  <div className="absolute top-3 right-3 flex items-center space-x-1.5">
+                  <div className="absolute top-3 right-3 rtl:right-auto rtl:left-3 flex items-center space-x-1.5">
                     <span
                       className={`text-xs font-bold px-2.5 py-1 rounded-full shadow-md ${
                         isHealthy ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
                       }`}
                     >
-                      {scan.confidence}%
+                      {scan.confidence}% {t('common.confidence')}
                     </span>
                   </div>
-                  <div className="absolute bottom-2 left-3 bg-slate-950/70 px-2 py-0.5 rounded text-[10px] text-white">
+                  <div className="absolute bottom-2 left-3 rtl:left-auto rtl:right-3 bg-slate-950/70 px-2 py-0.5 rounded text-[10px] text-white">
                     {new Date(scan.createdAt).toLocaleDateString()}
                   </div>
                 </div>
 
                 <div className="p-5 space-y-3">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base">{scan.predictedClass}</h3>
-                    <p className="text-xs text-slate-500 italic">{scan.scientificName}</p>
+                    <h3 className="font-bold text-slate-900 text-base">{localizedScan.localizedName}</h3>
+                    <p className="text-xs text-slate-500 italic">{localizedScan.localizedScientific}</p>
                   </div>
 
                   {scan.farmerNotes && (
@@ -204,16 +210,16 @@ export default function ScanHistoryPage() {
                   )}
 
                   <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {scan.symptoms?.[0] || 'Pathology analyzed via neural network.'}
+                    {localizedScan.localizedSymptoms?.[0] || 'Pathology analyzed via neural network.'}
                   </p>
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                     <Link
                       to={`/farmer/scan/${scan._id}`}
-                      className="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center space-x-1"
+                      className="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center space-x-1 rtl:space-x-reverse"
                     >
-                      <span>View Details</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>{t('scanHistory.viewReportBtn')}</span>
+                      <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </Link>
 
                     <button
@@ -221,7 +227,7 @@ export default function ScanHistoryPage() {
                       onClick={(e) => handleDelete(scan._id, e)}
                       disabled={deletingId === scan._id}
                       className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                      title="Delete scan"
+                      title={t('common.delete')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

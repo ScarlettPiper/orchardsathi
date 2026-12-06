@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 import { 
   X, 
-  Calendar, 
-  Clock, 
   Stethoscope, 
   CheckCircle2, 
-  AlertCircle, 
-  UserCheck, 
-  Video, 
-  MapPin 
+  AlertCircle
 } from 'lucide-react';
 
 export default function BookConsultationModal({ isOpen, onClose, scan, onBooked }) {
+  const { t } = useLanguage();
+
   const [experts, setExperts] = useState([]);
   const [selectedExpertId, setSelectedExpertId] = useState('');
   const [appointmentDate, setAppointmentDate] = useState(() => {
@@ -77,7 +75,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
       setSubmitting(false);
 
       if (res.data.success) {
-        setSuccessMsg('Consultation requested successfully! The agricultural expert will review your case.');
+        setSuccessMsg(t('consultation.successTitle'));
         setTimeout(() => {
           if (onBooked) onBooked(res.data.consultation);
           onClose();
@@ -97,13 +95,13 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
         
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center">
+          <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
+            <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">
               <Stethoscope className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-lg">Request Expert Review</h3>
-              <p className="text-xs text-slate-500">Connect with a certified plant pathologist</p>
+              <h3 className="font-bold text-slate-900 text-lg">{t('consultation.modalTitle')}</h3>
+              <p className="text-xs text-slate-500">{t('consultation.modalSubtitle')}</p>
             </div>
           </div>
           <button
@@ -116,7 +114,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
 
         {/* Scan Snapshot Header */}
         {scan && (
-          <div className="p-3 bg-earth-50 rounded-2xl border border-emerald-100 flex items-center space-x-3 text-xs">
+          <div className="p-3 bg-earth-50 rounded-2xl border border-emerald-100 flex items-center space-x-3 rtl:space-x-reverse text-xs">
             <img
               src={scan.imageUrl}
               alt="Scan"
@@ -126,21 +124,21 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
               }}
             />
             <div>
-              <p className="font-bold text-slate-900">Linked Scan: {scan.predictedClass}</p>
-              <p className="text-slate-500 text-[11px]">AI Confidence: {scan.confidence}% • ID: {String(scan._id).slice(-6)}</p>
+              <p className="font-bold text-slate-900">{t('diagnosis.resultTitle')}: {t(`diagnosis.diseases.${scan.predictedClass}.name`)}</p>
+              <p className="text-slate-500 text-[11px]">{t('common.confidence')}: {scan.confidence}% • ID: {String(scan._id).slice(-6)}</p>
             </div>
           </div>
         )}
 
         {/* Status Messages */}
         {errorMsg && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-center space-x-2">
+          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-center space-x-2 rtl:space-x-reverse">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
         {successMsg && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center space-x-2">
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center space-x-2 rtl:space-x-reverse">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
             <span>{successMsg}</span>
           </div>
@@ -152,7 +150,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
           {/* Select Expert */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1 uppercase tracking-wider text-[11px]">
-              Select Agricultural Specialist
+              {t('consultation.selectExpertLabel')}
             </label>
             <select
               value={selectedExpertId}
@@ -171,7 +169,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1 uppercase tracking-wider text-[11px]">
-                Preferred Date
+                {t('consultation.appointmentDateLabel')}
               </label>
               <input
                 type="date"
@@ -184,7 +182,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
 
             <div>
               <label className="block font-semibold text-slate-700 mb-1 uppercase tracking-wider text-[11px]">
-                Time Slot
+                {t('consultation.timeSlotLabel')}
               </label>
               <select
                 value={timeSlot}
@@ -202,7 +200,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
           {/* Consultation Type */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1 uppercase tracking-wider text-[11px]">
-              Consultation Mode
+              {t('consultation.consultationTypeLabel')}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -214,7 +212,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
                     : 'bg-white border-slate-200 text-slate-700'
                 }`}
               >
-                📹 Online Video Call
+                📹 {t('consultation.modeVideo')}
               </button>
               <button
                 type="button"
@@ -225,7 +223,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
                     : 'bg-white border-slate-200 text-slate-700'
                 }`}
               >
-                🚜 In-Person Field Visit
+                🚜 {t('consultation.modeVisit')}
               </button>
             </div>
           </div>
@@ -233,7 +231,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
           {/* Contact Number */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1 uppercase tracking-wider text-[11px]">
-              Farmer Contact Number
+              {t('consultation.farmerPhoneLabel')}
             </label>
             <input
               type="text"
@@ -248,7 +246,7 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
           {/* Symptoms details */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1 uppercase tracking-wider text-[11px]">
-              Notes / Questions for the Expert
+              {t('consultation.symptomsSummaryLabel')}
             </label>
             <textarea
               value={symptomsReported}
@@ -260,24 +258,24 @@ export default function BookConsultationModal({ isOpen, onClose, scan, onBooked 
           </div>
 
           {/* Buttons */}
-          <div className="pt-2 flex items-center space-x-3">
+          <div className="pt-2 flex items-center space-x-3 rtl:space-x-reverse">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
               className="w-1/3 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="w-2/3 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center space-x-2 disabled:opacity-60"
+              className="w-2/3 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center space-x-2 rtl:space-x-reverse disabled:opacity-60"
             >
               {submitting ? (
-                <span>Submitting Request...</span>
+                <span>{t('consultation.booking')}</span>
               ) : (
-                <span>Confirm Booking</span>
+                <span>{t('consultation.bookBtn')}</span>
               )}
             </button>
           </div>

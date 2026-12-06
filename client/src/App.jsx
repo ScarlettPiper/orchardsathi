@@ -24,22 +24,25 @@ import MarketPricesPage from './pages/customer/MarketPricesPage';
 // Expert Pages
 import ExpertDashboard from './pages/expert/ExpertDashboard';
 
+import { useLanguage } from './context/LanguageContext';
+
 // 404 Component
 function NotFoundPage() {
+  const { t } = useLanguage();
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center space-y-4">
       <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl font-black">
         404
       </div>
-      <h1 className="text-2xl font-extrabold text-slate-900">Page Not Found</h1>
+      <h1 className="text-2xl font-extrabold text-slate-900">{t('errors.pageNotFoundTitle')}</h1>
       <p className="text-xs text-slate-500 max-w-sm">
-        The requested OrchardSathi AI route does not exist. Please return to the homepage or your dashboard.
+        {t('errors.pageNotFoundDesc')}
       </p>
       <Link
         to="/"
-        className="px-5 py-2.5 bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md"
+        className="px-5 py-2.5 bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md hover:bg-emerald-800 transition-colors"
       >
-        Return to Home
+        {t('errors.returnHomeBtn')}
       </Link>
     </div>
   );

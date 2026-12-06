@@ -1,139 +1,90 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import LOCALES from '../locales';
+import { getNestedValue } from '../services/localizationHelper';
 
 const LanguageContext = createContext(null);
 
-export const TRANSLATIONS = {
-  en: {
-    appName: "OrchardSathi AI",
-    tagline: "Smarter Orchards, Healthier Harvests.",
-    navOverview: "Overview",
-    navHowItWorks: "How It Works",
-    navRoles: "User Roles",
-    navDashboard: "Dashboard",
-    navDetectDisease: "Detect Disease",
-    navScanHistory: "Scan History",
-    navMarketDashboard: "Market Dashboard",
-    navMandiRates: "Mandi Rates & Trends",
-    navExpertDesk: "Expert Desk",
-    navLogin: "Log In",
-    navRegister: "Register",
-    navLogout: "Log Out",
-    welcome: "Welcome",
-    totalScans: "Total Leaf Scans",
-    diseasesDetected: "Pathologies Detected",
-    healthyFoliage: "Healthy Foliage",
-    expertNetwork: "Expert Network",
-    detectAppleDisease: "Detect Apple Disease",
-    agroWeather: "Orchard Agro-Weather",
-    scabRisk: "Apple Scab Risk",
-    recentScans: "Recent Foliar Scans",
-    confidence: "Confidence",
-    viewDetails: "View Diagnosis & Advisory",
-    demoDataNotice: "Demo data — Kashmiri Mandi Reference Rates (Not live official feed)",
-    appleScab: "Apple Scab (Bamchunt Daag)",
-    blackRot: "Black Rot (Frog-Eye)",
-    cedarRust: "Cedar Apple Rust",
-    healthyLeaf: "Healthy Apple Leaf",
-    requestExpert: "Request Expert Review",
-    scanAnotherLeaf: "Scan Another Leaf",
-    selectRole: "Choose Your Role",
-    farmer: "Apple Farmer",
-    customer: "Customer & Trader",
-    expert: "Agricultural Expert",
-  },
-  ur: {
-    appName: "آرچرڈ ساتھی AI",
-    tagline: "بہتر باغات، صحت مند فصل۔",
-    navOverview: "جائزہ",
-    navHowItWorks: "یہ کیسے کام کرتا ہے",
-    navRoles: "صارفین کے کردار",
-    navDashboard: "ڈیش بورڈ",
-    navDetectDisease: "بیماری کی تشخیص",
-    navScanHistory: "اسکین کی تاریخ",
-    navMarketDashboard: "مارکیٹ ڈیش بورڈ",
-    navMandiRates: "منڈی ریٹس اور رجحانات",
-    navExpertDesk: "ماہرین کا ڈیسک",
-    navLogin: "لاگ ان",
-    navRegister: "رجسٹر کریں",
-    navLogout: "لاگ آؤٹ",
-    welcome: "خوش آمدید",
-    totalScans: "کل پتے اسکین",
-    diseasesDetected: "تشخیص شدہ بیماریاں",
-    healthyFoliage: "صحت مند پتے",
-    expertNetwork: "ماہرین کا نیٹ ورک",
-    detectAppleDisease: "سیب کی بیماری کی تشخیص کریں",
-    agroWeather: "باغ کا زرعی موسم",
-    scabRisk: "سیب کے خارش کا خطرہ",
-    recentScans: "حالیہ پتے کے اسکین",
-    confidence: "اعتماد",
-    viewDetails: "تشخیص اور مشورہ دیکھیں",
-    demoDataNotice: "ڈیمو ڈیٹا — کشمیری منڈی کے حوالہ کے ریٹ",
-    appleScab: "سیب کا اسکیب (بم چونٹ داغ)",
-    blackRot: "سیاہ سڑن (بلیک روٹ)",
-    cedarRust: "سیڈر ایپل رسٹ",
-    healthyLeaf: "صحت مند سیب کا پتہ",
-    requestExpert: "ماہر سے رابطہ کریں",
-    scanAnotherLeaf: "دوسرا پتہ اسکین کریں",
-    selectRole: "اپنا کردار منتخب کریں",
-    farmer: "سیب کاشتکار (باغبان)",
-    customer: "خریدار و تاجر",
-    expert: "زرعی ماہر",
-  },
-  ks: {
-    appName: "آرچرڈ سٲتھی AI",
-    tagline: "جان باغات، اصل پیداوار۔",
-    navOverview: "خلاصہٕ",
-    navHowItWorks: "کِتھ کَن چھُ کٲم کَران",
-    navRoles: "کردار",
-    navDashboard: "ڈیش بورڈ",
-    navDetectDisease: "بیماری ژھانڈُن",
-    navScanHistory: "پرون رکارڈ",
-    navMarketDashboard: "منڈی ڈیش بورڈ",
-    navMandiRates: "منڈی قئمت تہٕ رجحان",
-    navExpertDesk: "ماہرین ڈیسک",
-    navLogin: "لاگ اِن",
-    navRegister: "ناو درج کٔریو",
-    navLogout: "لاگ آوٹ",
-    welcome: "خوش آمدید",
-    totalScans: "کُل سکین",
-    diseasesDetected: "بیماری لٔبمٕژ",
-    healthyFoliage: "صحت مند پن",
-    expertNetwork: "ماہرین ٹیم",
-    detectAppleDisease: "ژوٗنٛٹ بؠمٲرؠ ژھانٛڈِو",
-    agroWeather: "باغُک موسم",
-    scabRisk: "بم چونٹ داغ خطرٕ",
-    recentScans: "تازٕ سکین",
-    confidence: "یقین دٔہی",
-    viewDetails: "علاج تہٕ مشورٕ وِچھِو",
-    demoDataNotice: "ڈیمو معلوٗمات — کشمیری منڈی نمونہٕ قئمت",
-    appleScab: "بَم چُوٗنٛٹ داغ (Apple Scab)",
-    blackRot: "سیاہ روٹ (Black Rot)",
-    cedarRust: "سیڈر رسٹ",
-    healthyLeaf: "صحت مند پن",
-    requestExpert: "ڈاکٹرس سٟتؠ رابطہ کٔریو",
-    scanAnotherLeaf: "بیٛاکھ پَن سکین کٔریو",
-    selectRole: "پَنُن کردار چُنو",
-    farmer: "ژوٗنٛٹ باغبان (کسان)",
-    customer: "خریدار تہٕ تاجر",
-    expert: "زرعی ماہر (ڈاکٹر)",
-  }
-};
+export const SUPPORTED_LANGUAGES = ['en', 'hi', 'ur', 'ks'];
 
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLang] = useState(() => localStorage.getItem('orchardsathi_lang') || 'en');
+  const [lang, setLangState] = useState(() => {
+    const saved = localStorage.getItem('orchardsathi_lang');
+    return SUPPORTED_LANGUAGES.includes(saved) ? saved : 'en';
+  });
 
+  const activeLocale = useMemo(() => LOCALES[lang] || LOCALES.en, [lang]);
+  const dir = activeLocale.dir || 'ltr';
+  const fontClass = activeLocale.fontClass || 'font-sans';
+
+  // Synchronize document-level HTML attributes
   useEffect(() => {
     localStorage.setItem('orchardsathi_lang', lang);
-  }, [lang]);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dir;
+      // Set title tagline if available
+      const appName = activeLocale.translations?.common?.appName || 'OrchardSathi AI';
+      const tagline = activeLocale.translations?.common?.tagline || 'Smarter Orchards, Healthier Harvests.';
+      document.title = `${appName} — ${tagline}`;
+    }
+  }, [lang, dir, activeLocale]);
 
-  const t = (key) => {
-    const activeDict = TRANSLATIONS[lang] || TRANSLATIONS.en;
-    return activeDict[key] || TRANSLATIONS.en[key] || key;
-  };
+  const setLang = useCallback((newLang) => {
+    if (SUPPORTED_LANGUAGES.includes(newLang)) {
+      setLangState(newLang);
+    }
+  }, []);
+
+  /**
+   * Translates a dot-notated key with optional variable interpolation.
+   * Example: t('farmer.welcomeFarmer', { name: 'Ghulam' })
+   */
+  const t = useCallback((key, vars = null) => {
+    if (!key) return '';
+
+    // 1. Try active language dictionary
+    let text = getNestedValue(activeLocale.translations, key);
+
+    // 2. Fall back to English dictionary if not found in active language
+    if (text === undefined && lang !== 'en') {
+      text = getNestedValue(LOCALES.en.translations, key);
+    }
+
+    // 3. Fall back to the key itself if not found anywhere (avoid returning undefined)
+    if (text === undefined) {
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(`[i18n] Missing key: "${key}" for language: "${lang}"`);
+      }
+      return key.split('.').pop() || key;
+    }
+
+    // 4. Handle variable interpolation (e.g. {name}, {count}, {district})
+    if (typeof text === 'string' && vars && typeof vars === 'object') {
+      return text.replace(/\{(\w+)\}/g, (match, p1) => {
+        return vars[p1] !== undefined ? vars[p1] : match;
+      });
+    }
+
+    return text;
+  }, [lang, activeLocale]);
+
+  const value = useMemo(() => ({
+    lang,
+    setLang,
+    t,
+    dir,
+    fontClass,
+    supportedLanguages: SUPPORTED_LANGUAGES,
+    localeInfo: activeLocale,
+  }), [lang, setLang, t, dir, fontClass, activeLocale]);
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t }}>
-      <div dir={lang === 'ur' || lang === 'ks' ? 'rtl' : 'ltr'} className={lang !== 'en' ? 'font-sans' : ''}>
+    <LanguageContext.Provider value={value}>
+      <div 
+        dir={dir} 
+        lang={lang}
+        className={`${fontClass} transition-colors duration-200 min-h-screen`}
+      >
         {children}
       </div>
     </LanguageContext.Provider>
@@ -142,6 +93,10 @@ export const LanguageProvider = ({ children }) => {
 
 export const useLanguage = () => {
   const ctx = useContext(LanguageContext);
-  if (!ctx) throw new Error('useLanguage must be used within LanguageProvider');
+  if (!ctx) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
   return ctx;
 };
+
+export default LanguageContext;
