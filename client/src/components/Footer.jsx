@@ -22,10 +22,7 @@ export default function Footer() {
             <p className="text-slate-400 text-xs leading-relaxed max-w-md">
               {t('footer.brandStatement')}
             </p>
-            <div className="flex items-center space-x-2 text-xs text-emerald-400 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              <span>Final Year Engineering Capstone — Review 1 Prototype</span>
-            </div>
+            
           </div>
 
           {/* Role Navigation */}
