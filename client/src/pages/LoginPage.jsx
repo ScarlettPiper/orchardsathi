@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Sprout, LogIn, AlertCircle, Sparkles } from 'lucide-react';
+import { Sprout, LogIn, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
-  const { login, quickLoginAs } = useAuth();
+  const { login } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,19 +47,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoFill = async (role) => {
-    setErrorMsg('');
-    setSubmitting(true);
-    const res = await quickLoginAs(role);
-    setSubmitting(false);
-
-    if (res.success) {
-      redirectAfterAuth(role);
-    } else {
-      setErrorMsg(res.message || t('authentication.errorFailed'));
-    }
-  };
-
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-emerald-100 p-8 space-y-6">
@@ -71,40 +58,6 @@ export default function LoginPage() {
           </div>
           <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">{t('authentication.loginTitle')}</h2>
           <p className="text-xs text-slate-500">{t('authentication.loginSubtitle')}</p>
-        </div>
-
-        {/* Demo Fast-Login Pills */}
-        <div className="p-3 bg-earth-50 rounded-2xl border border-emerald-100/80 space-y-2">
-          <div className="flex items-center space-x-1.5 rtl:space-x-reverse text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>{t('authentication.quickDemoTitle')}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleDemoFill('farmer')}
-              disabled={submitting}
-              className="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors text-center"
-            >
-              {t('authentication.demoFarmer')}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoFill('customer')}
-              disabled={submitting}
-              className="py-1.5 px-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors text-center"
-            >
-              {t('authentication.demoCustomer')}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoFill('expert')}
-              disabled={submitting}
-              className="py-1.5 px-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors text-center"
-            >
-              {t('authentication.demoExpert')}
-            </button>
-          </div>
         </div>
 
         {/* Error Alert */}

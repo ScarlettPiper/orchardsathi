@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { 
   Sprout, 
@@ -13,21 +12,11 @@ import {
 } from 'lucide-react';
 
 export default function LandingPage() {
-  const { quickLoginAs } = useAuth();
   const { t, dir } = useLanguage();
   const navigate = useNavigate();
 
   const handleRoleClick = (role) => {
     navigate(`/register?role=${role}`);
-  };
-
-  const handleQuickDemo = async (role) => {
-    const res = await quickLoginAs(role);
-    if (res.success) {
-      if (role === 'farmer') navigate('/farmer/dashboard');
-      else if (role === 'customer') navigate('/customer/dashboard');
-      else if (role === 'expert') navigate('/expert/dashboard');
-    }
   };
 
   return (
@@ -66,15 +55,6 @@ export default function LandingPage() {
                   <span>{t('landing.selectYourRole')}</span>
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </a>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemo('farmer')}
-                  className="inline-flex items-center justify-center space-x-2 rtl:space-x-reverse px-6 py-3.5 bg-white hover:bg-slate-50 text-emerald-800 border-2 border-emerald-200 font-bold rounded-xl shadow-sm transition-all"
-                >
-                  <ScanLine className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{t('landing.tryFarmerDemo')}</span>
-                </button>
               </div>
 
               {/* Value metrics strip */}
@@ -213,13 +193,6 @@ export default function LandingPage() {
                 <span>{t('landing.farmerRoleAction')}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('farmer')}
-                className="w-full py-2 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors"
-              >
-                {t('navigation.farmerRole')} →
-              </button>
             </div>
           </div>
 
@@ -262,13 +235,6 @@ export default function LandingPage() {
                 <span>{t('landing.customerRoleAction')}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('customer')}
-                className="w-full py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
-              >
-                {t('navigation.customerRole')} →
-              </button>
             </div>
           </div>
 
@@ -310,13 +276,6 @@ export default function LandingPage() {
               >
                 <span>{t('landing.expertRoleAction')}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('expert')}
-                className="w-full py-2 text-xs font-semibold text-blue-800 hover:text-blue-950 transition-colors"
-              >
-                {t('navigation.expertRole')} →
               </button>
             </div>
           </div>

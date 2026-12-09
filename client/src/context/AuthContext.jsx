@@ -84,51 +84,6 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('orchardsathi_user');
   };
 
-  // Quick Demo Login (for review evaluation presentation)
-  const quickLoginAs = async (role) => {
-    let email = '';
-    let name = '';
-    let roleData = {};
-
-    if (role === 'farmer') {
-      email = 'farmer.kashmir@orchardsathi.ai';
-      name = 'Bashir Ahmad Wani';
-      roleData = {
-        district: 'Shopian',
-        orchardName: 'Zainapora Apple Estate',
-        acreage: 5.5,
-        primaryVarieties: 'Kashmiri Delicious, Royal Delicious, Maharaji',
-      };
-    } else if (role === 'customer') {
-      email = 'trader.delhi@orchardsathi.ai';
-      name = 'Sunil Kumar (Wholesale Buyer)';
-      roleData = { district: 'Azadpur Terminal Market' };
-    } else if (role === 'expert') {
-      email = 'expert.altaf@orchardsathi.ai';
-      name = 'Dr. Altaf Hussain';
-      roleData = {
-        specialization: 'Apple Scab & Temperate Pomology',
-        institution: 'SKUAST-Kashmir (Shalimar)',
-      };
-    }
-
-    // Try logging in, if account doesn't exist yet, automatically register it!
-    const loginRes = await login(email, 'Orchard@123');
-    if (loginRes.success) {
-      return loginRes;
-    }
-
-    // Register on the fly
-    const regRes = await register({
-      name,
-      email,
-      password: 'Orchard@123',
-      role,
-      ...roleData,
-    });
-    return regRes;
-  };
-
   const updateUser = (updates) => {
     const updated = { ...user, ...updates };
     setUser(updated);
@@ -147,7 +102,6 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
-        quickLoginAs,
         updateUser,
       }}
     >
